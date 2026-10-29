@@ -40,7 +40,7 @@ class OrmSqlitePool:
     timeout as (Float | Int | TimePeriod)?: null,
     &blk
   ):
-    raise ArgumentError("with_connection requires a block") unless blk
+    raise ArgumentError("with_connection requires a block") unless &blk
     _translate_pool_error:
       @native_pool.with_connection(timeout: timeout) |connection|:
         blk(connection)
@@ -50,7 +50,7 @@ class OrmSqlitePool:
     timeout as (Float | Int | TimePeriod)?: null,
     &blk
   ):
-    raise ArgumentError("transaction requires a block") unless blk
+    raise ArgumentError("transaction requires a block") unless &blk
     with_connection(timeout: timeout) |_connection|:
       @adapter.transaction(mode: mode):
         blk()
@@ -63,7 +63,7 @@ class OrmSqlitePool:
     @adapter.rollback()
 
   def with_lock(&blk):
-    raise ArgumentError("with_lock requires a block") unless blk
+    raise ArgumentError("with_lock requires a block") unless &blk
     _translate_pool_error:
       @adapter.with_lock(&blk)
 

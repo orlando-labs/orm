@@ -34,7 +34,7 @@ def pool(
     busy_timeout: busy_timeout,
     pragmas: pragmas)
   database = _database(native_pool, instrumentation)
-  return database unless blk
+  return database unless &blk
   try:
     blk(database)
   ensure:
@@ -62,7 +62,7 @@ def memory_pool(
     busy_timeout: busy_timeout,
     pragmas: pragmas)
   database = _database(native_pool, instrumentation)
-  return database unless blk
+  return database unless &blk
   try:
     blk(database)
   ensure:

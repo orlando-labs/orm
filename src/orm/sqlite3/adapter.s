@@ -25,7 +25,7 @@ class SqliteAdapter:
       @db.instrument_queries!(instrumentation)
 
   def transaction(mode as Symbol: :deferred, &blk):
-    raise ArgumentError("transaction requires a block") unless blk
+    raise ArgumentError("transaction requires a block") unless &blk
     try:
       @db.transaction(mode: mode) |_transaction|:
         result = blk()
@@ -57,7 +57,7 @@ class SqliteAdapter:
   # SQLite has no SELECT FOR UPDATE. Reserve the writer before the first read,
   # including queries which find no row, and retain it through commit/rollback.
   def with_lock(model = null, &blk):
-    raise ArgumentError("with_lock requires a block") unless blk
+    raise ArgumentError("with_lock requires a block") unless &blk
     entered = false
     try:
       transaction(mode: :immediate):
@@ -68,13 +68,13 @@ class SqliteAdapter:
       raise orm.LockingError(error.message, source: error.source)
 
   def find_with_lock(model, id, &blk):
-    raise ArgumentError("find_with_lock requires a block") unless blk
+    raise ArgumentError("find_with_lock requires a block") unless &blk
     with_lock(model):
       found = find(model, id)
       if found.err? then found else blk(found.value)
 
   def first_with_lock(model, where: null, &blk):
-    raise ArgumentError("first_with_lock requires a block") unless blk
+    raise ArgumentError("first_with_lock requires a block") unless &blk
     with_lock(model):
       found = first(model, where: where)
       if found.err? then found else blk(found.value)

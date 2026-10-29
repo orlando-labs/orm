@@ -108,7 +108,7 @@ class Instrumentation:
     @subscribers.push!(subscriber)
     self
   def instrument(query, &execute):
-    raise ArgumentError("instrument requires an execution block") unless execute
+    raise ArgumentError("instrument requires an execution block") unless &execute
     id = @sequence.update: _1 + 1
     event = ExecutionEvent(id, query)
     @subscribers.each |subscriber|:
@@ -396,7 +396,7 @@ class ModelType:
     return executor if executor.err?
     executor.value.get(self, where: where)
   def transaction(mode as Symbol: :deferred, &blk):
-    raise ArgumentError("transaction requires a block") unless blk
+    raise ArgumentError("transaction requires a block") unless &blk
     executor = _require_executor(@config)
     return executor if executor.err?
     executor.value.transaction(mode: mode):
@@ -406,12 +406,12 @@ class ModelType:
     return executor if executor.err?
     executor.value.rollback()
   def with_lock(&blk):
-    raise ArgumentError("with_lock requires a block") unless blk
+    raise ArgumentError("with_lock requires a block") unless &blk
     executor = _require_executor(@config)
     return executor if executor.err?
     executor.value.with_lock(self, &blk)
   def find_with_lock(id, &blk):
-    raise ArgumentError("find_with_lock requires a block") unless blk
+    raise ArgumentError("find_with_lock requires a block") unless &blk
     executor = _require_executor(@config)
     return executor if executor.err?
     executor.value.find_with_lock(self, id, &blk)
@@ -508,7 +508,7 @@ mixin ModelInstance:
     executor.value.delete(self)
 
   def with_lock(&blk):
-    raise ArgumentError("with_lock requires a block") unless blk
+    raise ArgumentError("with_lock requires a block") unless &blk
     return Err(LockingError("with_lock requires a persisted record")) unless persisted?
     return Err(LockingError("save or discard local changes before with_lock")) if changed?
     pk = config.primary_key
@@ -599,10 +599,10 @@ class Query:
 
   def init(@model, @predicate: null)
   def where(predicate = null, &blk):
-    if predicate and blk:
+    if predicate and &blk:
       raise ArgumentError("where accepts a predicate or a block, not both")
     next_predicate = predicate
-    if blk:
+    if &blk:
       next_predicate = blk(WhereScope(@model))
       unless next_predicate:
         raise ArgumentError("where block must return a predicate")
@@ -620,7 +620,7 @@ class Query:
     return executor if executor.err?
     executor.value.first(@model, where: @predicate)
   def find_with_lock(&blk):
-    raise ArgumentError("find_with_lock requires a block") unless blk
+    raise ArgumentError("find_with_lock requires a block") unless &blk
     executor = _require_executor(@model.config)
     return executor if executor.err?
     executor.value.first_with_lock(@model, where: @predicate, &blk)
@@ -667,8 +667,8 @@ class ValidationSpec:
   attr source
 
   def init(@attribute, @code, @message, @predicate = null, @source: null, @meta: {}, &blk):
-    if blk:
-      @predicate = blk
+    if &blk:
+      @predicate = &blk
   def run(record, errors):
     unless @predicate(record):
       errors.add!(@attribute,
@@ -979,13 +979,13 @@ macro def model(subject as Ast = null, name as Ast: null, table as Ast: null, ex
       validations_node = quote:
         []
     declarations = []
-    if blk:
+    if &blk:
       declarations = blk().expressions
     descriptor = quote:
       orm.__model(name: #{Ast.lift(subject.name)}, table: #{table_node}, declarations: [#{*declarations}], expected_schema: #{schema_node}, validations: #{validations_node})
     return _model_members(subject, descriptor)
 
-  if blk:
+  if &blk:
     raise ArgumentError("orm.model factory form does not accept a block")
   if subject and name:
     raise ArgumentError("orm.model name must be positional or keyword, not both")
@@ -1025,13 +1025,13 @@ macro def tableless(subject as Ast = null, name as Ast: null, schema as Ast: nul
       persisted_node = quote:
         true
     declarations = []
-    if blk:
+    if &blk:
       declarations = blk().expressions
     descriptor = quote:
       orm.__tableless(name: #{Ast.lift(subject.name)}, declarations: [#{*declarations}], schema: #{schema_node}, validations: #{validations_node}, persisted: #{persisted_node})
     return _model_members(subject, descriptor)
 
-  if blk:
+  if &blk:
     raise ArgumentError("orm.tableless factory form does not accept a block")
   if subject and name:
     raise ArgumentError("orm.tableless name must be positional or keyword, not both")
