@@ -8,7 +8,7 @@ from sync import Mutex
 
 export main
 
-EXPECTED = 30
+EXPECTED = 32
 
 class InstrumentationProbe:
   def init():
@@ -110,6 +110,15 @@ class LooseSignup:
 
 def main():
   score = 0
+
+  factory_calls = 0
+  factory_model = signup_model()
+  factory_model.set_record_factory! |attrs|:
+    factory_calls += 1
+    attrs
+  score = check(score, factory_calls == 0)
+  factory_record = factory_model.new(email: "factory@example.test")
+  score = check(score, factory_calls == 1 and factory_record[:email] == "factory@example.test")
 
   query_output = io.Buffer.new
   query_logger = orm.QueryLogger(to: query_output, dynamic: true, leave: true, refresh: 0.01, color: false)

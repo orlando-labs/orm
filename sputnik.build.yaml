@@ -1,14 +1,25 @@
-schema: sputnik.build.v1
-name: orm
-root: orm
-
+requires:
+  sputnik: ">=1.0.0 <2.0.0"
+schema: "sputnik.build.v1"
+name: "orm"
+version: "0.1.0"
+source_root: "src"
 profiles:
-  required: [core.v1, macro.v1]
+  required:
+    - "core.v1"
+    - "macro.v1"
   optional: []
   forbidden: []
-
-modules:
-  - name: orm
-    path: src/orm.s
-  - name: orm.pool
-    path: src/orm/pool.s
+files:
+  - "src/orm.s"
+  - "src/orm/pool.s"
+  - "src/orm/sqlite3.s"
+  - "src/orm/sqlite3/adapter.s"
+  - "src/orm/sqlite3/pool.s"
+  - "README.md"
+module_names:
+  "src/orm/sqlite3/adapter.s": "orm.sqlite3._adapter"
+  "src/orm/sqlite3/pool.s": "orm.sqlite3._pool"
+dependencies:
+  sqlite3:
+    path: "../sqlite3"

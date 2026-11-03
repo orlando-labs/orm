@@ -375,7 +375,7 @@ class ModelType:
   def bound?():
     @config.executor.present?
   def set_record_factory!(&factory):
-    @record_factory = factory
+    @record_factory = &factory
     self
   def new(attrs = {}, **kwargs):
     values = attrs.merge(kwargs)
