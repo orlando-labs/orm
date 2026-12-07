@@ -1,6 +1,7 @@
 package orm.pool_selftest
 
 import orm
+import sqlite3
 import task
 from orm.pool import ConnectionPoolTimeoutError
 from orm.sqlite3 import memory_pool
@@ -98,7 +99,7 @@ def main() -> Int:
         single.with_connection(timeout: 0):
           false
       rescue ConnectionPoolTimeoutError |error|:
-        error.message.contains?("timed out")
+        Sqlite3.PoolTimeoutError === error.source and error.message.contains?("timed out") and error.source.message == error.message
     child.wait
   score = check(score, timed_out, "timeout translation")
   single.close!
